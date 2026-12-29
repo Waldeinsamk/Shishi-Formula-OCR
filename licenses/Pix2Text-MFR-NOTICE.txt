@@ -1,0 +1,18 @@
+Pix2Text-MFR 1.5
+Copyright (c) 2022 BreezeDeus
+
+This directory contains unmodified ONNX weights, configuration, tokenizer and model card.
+The publisher identifies this model as MIT in the model card and the Hub metadata.
+LICENSE is the MIT license from the publisher's Pix2Text source repository.
+
+Model: https://huggingface.co/breezedeus/pix2text-mfr-1.5
+Revision: 1cef9f0bdcd6a4c63df7de1311fb0894593340cc
+Files: https://huggingface.co/breezedeus/pix2text-mfr-1.5/tree/1cef9f0bdcd6a4c63df7de1311fb0894593340cc
+License: https://github.com/breezedeus/Pix2Text/blob/main/LICENSE
+
+The original encoder and decoder SHA-256 values were compared against the
+publisher's Git LFS metadata. The remaining source files were compared against
+the Git blob identifiers at the same revision. SHA256SUMS lists the local files.
+The Windows host decodes model token IDs using the included ByteLevel BPE
+vocabulary. It runs Microsoft ONNX Runtime on the CPU and does not contact
+any service during inference.

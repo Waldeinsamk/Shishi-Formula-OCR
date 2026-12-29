@@ -1,0 +1,28 @@
+KaTeX web fonts distributed with KaTeX 0.16.22
+Source package: https://registry.npmjs.org/katex/-/katex-0.16.22.tgz
+Original paths: package/dist/fonts/*.woff2 (20 files)
+
+Copyright (c) 2009-2010, Design Science, Inc. (<www.mathjax.org>)
+Copyright (c) 2014-2018 Khan Academy (<www.khanacademy.org>)
+
+The following Reserved Font Names are specified in the font metadata:
+
+  KaTeX_AMS
+  KaTeX_Caligraphic
+  KaTeX_Fraktur
+  KaTeX_Main
+  KaTeX_Math
+  KaTeX_SansSerif
+  KaTeX_Script
+  KaTeX_Size1
+  KaTeX_Size2
+  KaTeX_Size3
+  KaTeX_Size4
+  KaTeX_Typewriter
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+The full terms are included in OFL-1.1.txt in this directory.
+Official text: https://openfontlicense.org/open-font-license-official-text/
+
+The WOFF2 files are distributed unchanged. The MIT license for the KaTeX
+JavaScript and CSS is provided separately in KaTeX.txt.

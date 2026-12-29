@@ -1,0 +1,27 @@
+# 本地还原的模型、编译结果和浏览器缓存
+/.cache/
+/build/
+/dist/
+*.onnx
+*.safetensors
+*.exe
+*.dll
+*.obj
+*.exp
+*.lib
+*.pdb
+*.zip
+*.nupkg
+*.tgz
+*.WebView2/
+__pycache__/
+*.py[cod]
+# 开发机设置和本地配置
+.env
+.env.*
+.vs/
+.vscode/
+*.user
+*.log
+Thumbs.db
+desktop.ini

@@ -1,0 +1,8 @@
+# 保证不同系统检出后的批处理和二进制格式正确
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.png binary
+*.ico binary
+*.svg text eol=lf
+licenses/* -text
+LICENSE -text

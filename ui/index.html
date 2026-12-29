@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <!-- 本机界面只读包内静态资源和内存中的公式图，禁止远程脚本及网络请求。 -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>拾式</title>
+  <link rel="stylesheet" href="katex.min.css">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="katex.min.js"></script>
+  <script defer src="review.js"></script>
+  <script defer src="desk.js"></script>
+  <script defer src="png.js"></script>
+</head>
+<body>
+  <!-- 统一的线性工具图标。 -->
+  <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="scan" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 012-2h3m8 0h3a2 2 0 012 2v3M3 16v3a2 2 0 002 2h3m8 0h3a2 2 0 002-2v-3M3 12h18"/></symbol>
+    <symbol id="paste" viewBox="0 0 24 24"><path d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 11h6m-6 5h4"/><rect x="8" y="2" width="8" height="5" rx="2"/></symbol>
+    <symbol id="photo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.5"/><path d="M4 18l4-4 2.5 2.5 5-5L21 17"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15.5 5V4a1 1 0 00-1-1H5a2 2 0 00-2 2v9.5a1 1 0 001 1h1"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 002 2h12a2 2 0 002-2v-4"/></symbol>
+    <symbol id="history" viewBox="0 0 24 24"><path d="M3 4v5h5M3.5 9A9 9 0 1110 21M12 7v5l4 2"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9a2.9 2.9 0 115.4 1.4c-.7 1.3-2.6 1.2-2.6 3.5M12 17h.01"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="undo" viewBox="0 0 24 24"><path d="M8 5 3 10l5 5M4 10h11a5 5 0 010 10h-4"/></symbol>
+    <symbol id="ok" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-6 6M4 14v6h6m-6 0 6-6"/></symbol>
+    <symbol id="crop" viewBox="0 0 24 24"><path d="M6 3v13a2 2 0 002 2h13M3 6h13a2 2 0 012 2v13"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="panel" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M9 4v16"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="formula" viewBox="0 0 24 24"><path d="M4 12h10M4 20q4 2 5-5l2-9q1-4 5-2m-2 10 6 6m0-6-6 6"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9l-7-7zm0 0v7h7M8 14h8m-8 4h5"/></symbol>
+    <symbol id="swap" viewBox="0 0 24 24"><path d="M4 7h16l-4-4m4 14H4l4 4"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M3 10c6-4 12-4 18 0M3 14c6 4 12 4 18 0"/></symbol>
+    <symbol id="brackets" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18"/></symbol>
+  </svg>
+  <main>
+    <!-- 侧栏的样例是实际图片，每次点击都重新调用同一推理引擎。 -->
+    <button id="shade" aria-label="收起侧栏" tabindex="-1"></button>
+    <aside aria-label="示例与记录">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="brandInk" x2=".65" y2="1"><stop stop-color="#8387ff"/><stop offset="1" stop-color="#4f4ae7"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#brandInk)"/><path d="m7 22 5-3 5 10 7-19h9" fill="none" stroke="white" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round"/><path d="M25 27h7" stroke="#8be3ff" stroke-width="3" stroke-linecap="round"/></svg>
+        <strong>拾式</strong><small>v1.4</small>
+      </div>
+      <div class="asideLabel">公式示例</div>
+      <div class="samples">
+        <button data-sample="5" title="用有模糊笔画的公式试试自动增强和双模型校对"><span><svg><use href="#scan"/></svg></span>模糊公式<em>增强</em><svg><use href="#chevron"/></svg></button>
+        <button data-sample="4" title="从图片识别球谐展开式"><span><svg><use href="#globe"/></svg></span>球谐展开<em>长公式</em><svg><use href="#chevron"/></svg></button>
+        <button data-sample="1" title="识别二次方程求根公式"><span>√</span>求根公式<svg><use href="#chevron"/></svg></button>
+        <button data-sample="2" title="识别高斯积分"><span>∫</span>高斯积分<svg><use href="#chevron"/></svg></button>
+        <button data-sample="3" title="识别求和公式"><span>∑</span>等差数列求和<svg><use href="#chevron"/></svg></button>
+      </div>
+      <div class="row historyHeading"><div class="asideLabel"><svg><use href="#history"/></svg>本次记录</div><span class="grow"></span><button id="clearHistory" class="link" hidden>清空</button></div>
+      <div id="recent"></div>
+      <img class="art" src="surface.svg" alt="" draggable="false">
+      <div class="sideFoot"><span class="offline" title="本机识别，关闭窗口清除记录"><i></i>离线运行</span><button class="quiet" id="helpBtn" title="使用说明"><svg><use href="#help"/></svg>帮助</button></div>
+    </aside>
+    <div class="desk">
+      <!-- 操作栏与原图分开，收起侧栏可为长公式腾出横向空间。 -->
+      <header>
+        <button id="showSide" class="icon" title="展开或收起侧栏" aria-label="展开或收起侧栏"><svg><use href="#panel"/></svg></button>
+        <h1>公式识别</h1><span class="grow"></span>
+        <button data-action="open" title="Ctrl + O"><svg><use href="#photo"/></svg>打开图片</button>
+        <button data-action="paste" title="Ctrl + V"><svg><use href="#paste"/></svg>粘贴</button>
+        <button data-action="snip" class="primary"><svg><use href="#scan"/></svg>截图识别 <kbd id="shortcut">F8</kbd></button>
+      </header>
+      <!-- 原图与操作入口共用一屏，随时可换图。 -->
+      <section class="source">
+        <div class="row bar">
+          <h2><svg><use href="#photo"/></svg><span id="sourceName">原始图片</span></h2><small id="dimensions"></small>
+          <span id="clarity" hidden></span><span class="grow"></span>
+          <button class="link" id="swapImage" hidden><svg><use href="#swap"/></svg><span>查看增强图</span></button>
+          <button id="recrop" class="quiet" hidden><svg><use href="#crop"/></svg>裁剪</button>
+          <button id="reset" class="quiet" hidden title="清空工作区" aria-label="清空工作区"><svg><use href="#close"/></svg>清空</button>
+        </div>
+        <button id="drop" data-action="open" title="点击打开图片，或将单张图片拖到这里">
+          <div id="empty">
+            <svg class="paper" viewBox="0 0 88 65" aria-hidden="true"><rect x="22" y="10" width="42" height="47" rx="7" fill="#d7d9ff" transform="rotate(-13 43 33)"/><rect x="29" y="7" width="42" height="47" rx="7" fill="white" stroke="#a2aafa" stroke-width="1.5" transform="rotate(8 50 31)"/><path d="m59 23v-4H42l10 12-10 11h17v-4" transform="rotate(8 50 31)" stroke="#5858dc" stroke-width="2.7"/><path d="M13 12v9m-4-4h8m56 29v8m-4-4h8" stroke="#8997ed" stroke-width="2"/></svg>
+            <strong>拖入公式图片，或按 <kbd>Ctrl</kbd> + <kbd>V</kbd> 粘贴</strong>
+            <span>支持 PNG、JPG、BMP 格式，单张最大 24 MB</span>
+          </div>
+          <img id="original" hidden alt="待识别的公式">
+        </button>
+      </section>
+      <!-- KaTeX 同时输出论文式预览及供 Office 导入的 MathML 结构。 -->
+      <section class="result">
+        <div class="row bar">
+          <h2><svg><use href="#formula"/></svg>识别结果</h2>
+          <div id="status" role="status"></div><span class="grow"></span>
+          <button class="link" id="switchResult" hidden><svg><use href="#swap"/></svg><span></span></button>
+          <div class="zooms" id="zoomTools" hidden>
+            <button class="icon" id="down" title="缩小" aria-label="缩小"><svg><use href="#minus"/></svg></button>
+            <button id="fit" class="link" title="点击适应窗口宽度">适应</button>
+            <button class="icon" id="up" title="放大" aria-label="放大"><svg><use href="#plus"/></svg></button>
+          </div>
+          <button class="quiet" id="zoom" hidden title="放大对照"><svg><use href="#expand"/></svg><span>对照</span></button>
+        </div>
+        <div id="preview" class="formula"></div>
+        <!-- 失败时保留原图，给裁剪按钮独立的空间，不覆盖错误提示或编辑区。 -->
+        <button id="cropBtn" class="primary" hidden><svg><use href="#crop"/></svg>裁剪重试</button>
+        <div class="code">
+          <div class="row">
+            <label for="latex"><svg><use href="#brackets"/></svg>LaTeX</label><span id="modified" hidden>已编辑</span>
+            <button class="link" id="issues" hidden></button><span class="grow"></span>
+            <button id="undoBtn" class="link" hidden><svg><use href="#undo"/></svg>还原识别结果</button>
+            <button id="copyTex" class="link" disabled><svg><use href="#copy"/></svg>复制 LaTeX</button>
+          </div>
+          <div id="editor">
+            <pre id="tokens" aria-hidden="true"></pre>
+            <textarea id="latex" rows="3" maxlength="8000" spellcheck="false" autocorrect="off" autocomplete="off" placeholder="在此输入或修改 LaTeX，预览会同步更新"></textarea>
+          </div>
+        </div>
+        <div class="row exports">
+          <button id="saveBtn" class="quiet" disabled><svg><use href="#save"/></svg>保存为 Word</button>
+          <button id="pngBtn" class="quiet" title="将当前公式导出为高清 PNG 图片" disabled><svg><use href="#photo"/></svg>保存为 PNG</button><span class="grow"></span>
+          <button id="mathBtn" disabled><svg><use href="#copy"/></svg>复制到 MathType</button>
+          <button id="wordBtn" class="primary" disabled><svg><use href="#file"/></svg>复制到 Word</button>
+        </div>
+      </section>
+    </div>
+  </main>
+  <!-- 在校对窗口比较模型候选，只有明确点击采用时才切换主编辑区内容。 -->
+  <dialog id="reviewDialog" aria-labelledby="reviewTitle">
+    <div class="row"><h2 id="reviewTitle">校对识别结果</h2><span class="grow"></span>
+      <button class="icon" data-close aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+    <div class="row compareState"><strong id="compareState"></strong><span id="compareAdvice"></span></div>
+    <div id="reviewSource"><div><small>原图</small><img id="reviewImage" alt="原始公式"></div><div id="enhancedBlock" hidden><small>增强后</small><img id="reviewEnhanced" alt="自动增强的公式"></div></div>
+    <div id="reviewPicks"></div>
+    <div id="markPanel"><h3>需要核对的符号</h3><div id="markList"></div></div>
+    <p class="foot">红色只用于校对，不会写入导出的文件。两份结果相同也可能有误，请以原图为准。</p>
+  </dialog>
+  <!-- 用户确认背景和分辨率后再打开 Windows 文件保存对话框。 -->
+  <dialog id="pngDialog" aria-labelledby="pngTitle">
+    <div class="row"><h2 id="pngTitle">保存为 PNG</h2><span class="grow"></span><button class="icon" id="pngClose" data-close aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+    <div id="pngView"><img id="pngPreview" alt="将要保存的公式图片" hidden><span id="pngState" role="status">正在排版…</span></div>
+    <div class="pngLine"><span>图片背景</span><div class="pngChoice" role="group" aria-label="图片背景">
+      <button id="pngAlpha" aria-pressed="true"><i></i>透明</button><button id="pngWhite" aria-pressed="false"><i></i>白色</button>
+    </div></div>
+    <div class="pngLine"><span>分辨率</span><div class="pngChoice" role="group" aria-label="分辨率">
+      <button id="png300" aria-pressed="false">300 dpi</button><button id="png600" aria-pressed="true">600 dpi</button>
+    </div></div>
+    <div class="row pngActions"><small id="pngSize" role="status"></small><span class="grow"></span><button data-close id="pngCancel">取消</button><button class="primary" id="pngSave" disabled><svg><use href="#save"/></svg>另存为…</button></div>
+  </dialog>
+  <!-- 用流程图和快捷键说明最常用的识别、核对和粘贴操作。 -->
+  <dialog id="helpDialog">
+    <div class="row"><h2>使用说明</h2><span class="grow"></span><button class="icon" aria-label="关闭" data-close><svg><use href="#close"/></svg></button></div>
+    <div class="flow"><div>框选或粘贴图片</div><b>→</b><div>对照原图校正</div><b>→</b><div>复制或保存</div></div>
+    <h3>截取一个完整公式</h3>
+    <p id="snipHelp"></p>
+    <p>识别失败时，点击“裁剪重试”，在原图中框选完整公式。请保留上下标、根号和分式边缘，尽量避开正文、题号和页边线。</p>
+    <h3>模糊检测与双模型核对</h3>
+    <p>发现模糊时自动生成增强图并重新识别，可以切回原图检查。点击“校对结果”比较 TeXlet 与 Pix2Text，或选择另一种可用结果。红色表示模型意见不同、分值接近或容易混淆，点击待核对的数量可以定位。简单的备选字符可单独替换。两套模型都可能识别错误。</p>
+    <h3>核对符号和上下标</h3>
+    <p>在 LaTeX 框中修改内容，预览会同步更新。请特别注意负号、指数、积分上下限和形似的字母。整页文档和多栏正文不适合这个版本。</p>
+    <h3>在 Word 或 MathType 中编辑</h3>
+    <p>点击对应的复制按钮，在 Word 正文或 MathType 编辑窗口按 Ctrl + V。若粘贴成文本，请用“保存为 Word”生成可编辑的文档，或在支持 TeX 输入的编辑器中粘贴 LaTeX。</p>
+    <h3>识别长公式</h3>
+    <p>长式会尝试分段或分行。可在校对窗口中切换结果。点击“适应”重置缩放，点击“对照”同步查看原图和排版。请检查分式横线、求和上下限、偏导与字母上方的横线。</p>
+    <h3>保存为 PNG</h3>
+    <p>导出当前校正后的公式。选透明背景方便插入文档，选白色背景便于单独查看。棋盘格仅用于预览透明区域。导出不受窗口大小或预览缩放影响。</p>
+    <p class="foot">拾式 1.4 · TeXlet 与 Pix2Text-MFR 在本机运行，排版使用 KaTeX。拾式源码采用 AGPL-3.0-only 许可，不作担保。源码、许可证和第三方声明随软件提供。<br>github.com/Waldeinsamk/Shishi-Formula-OCR</p>
+  </dialog>
+  <!-- 在弹窗内按原图比例框选，确认前不修改主窗口的图片和输入。 -->
+  <dialog id="cropDialog" aria-labelledby="cropTitle" aria-describedby="cropHint">
+    <div class="row"><h2 id="cropTitle">裁剪重试</h2><span class="grow"></span><button class="icon" data-close aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+    <p id="cropHint">拖动框选一个完整公式，避开周围的文字。可以重新拖动，按 Esc 取消。</p>
+    <div id="cropStage">
+      <div id="cropPlane"><img id="cropImage" alt="用于重新框选的公式原图" draggable="false"><div id="cropBox" hidden></div></div>
+    </div>
+    <div class="row cropActions">
+      <small id="cropSize" role="status"></small><span class="grow"></span>
+      <button id="cropCancel" data-close>取消</button>
+      <button id="cropConfirm" class="primary" disabled>裁剪并重试</button>
+    </div>
+  </dialog>
+  <dialog id="compare"><div class="row"><h2>公式对照</h2><span class="grow"></span>
+    <div class="zooms"><button id="smaller" class="icon" aria-label="缩小对照"><svg><use href="#minus"/></svg></button><button id="compareFit" class="link" title="适应宽度">适应</button><button id="larger" class="icon" aria-label="放大对照"><svg><use href="#plus"/></svg></button></div>
+    <button data-close class="icon" aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+    <div id="compareScroll">
+      <div id="compareBody">
+        <div id="largeSource"><h3>原始图片</h3><div><img id="largeImage" alt="放大的公式原图"></div></div>
+        <h3>识别结果</h3><div id="largeMath" class="formula"></div>
+      </div>
+    </div><p id="compareHint">放大后可横向滚动，同时检查上下两行</p>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
